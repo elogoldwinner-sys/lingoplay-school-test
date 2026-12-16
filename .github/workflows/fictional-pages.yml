@@ -1,0 +1,32 @@
+name: Publish fictional school test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: fictional-school-test-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Unpack the verified fictional export
+        run: |
+          echo 'd08bf9740594ba5c8dffce0e0f10dd683cbba79be3d01db2e43161f7666ed2df  lingoplay-school-test.zip' | sha256sum --check
+          unzip -q lingoplay-school-test.zip -d site
+          test -s site/index.html
+          test -s site/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: publish
